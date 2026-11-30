@@ -1,15 +1,5 @@
 // ritual-grid — browser wiring (DOM + localStorage). All math lives in logic.js.
-import {
-  toggleHabitDate,
-  computeStreaks,
-  buildHeatmapGrid,
-  computeWeeklyCompletionRate,
-  validateBackupPayload,
-  createHabit,
-  toISODate,
-  addDays,
-  weekday,
-} from "./logic.js";
+const { toggleHabitDate, computeStreaks, buildHeatmapGrid, computeWeeklyCompletionRate, validateBackupPayload, createHabit, toISODate, addDays, weekday } = window.RitualGrid;
 
 const STORAGE_KEY = "ritual-grid-v1";
 const DOW_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

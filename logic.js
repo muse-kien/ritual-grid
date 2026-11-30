@@ -1,30 +1,41 @@
+/* ritual-grid — pure logic. Shared by the browser UI (classic script, exposes window.RitualGrid) and the Node tests (CommonJS require). No dependencies. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  } else {
+    root.RitualGrid = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
 // ritual-grid — pure, testable habit logic (no DOM, no storage).
 // Dates are ISO calendar days ("YYYY-MM-DD") handled in UTC so the math
 // never depends on the viewer's timezone.
 
-export function isValidISODate(s) {
+function isValidISODate(s) {
   if (typeof s !== "string") return false;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const d = new Date(s + "T00:00:00Z");
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 
-export function toISODate(date) {
+function toISODate(date) {
   return date.toISOString().slice(0, 10);
 }
 
-export function addDays(dateISO, n) {
+function addDays(dateISO, n) {
   const d = new Date(dateISO + "T00:00:00Z");
   d.setUTCDate(d.getUTCDate() + n);
   return toISODate(d);
 }
 
 // 0 = Sunday … 6 = Saturday (UTC).
-export function weekday(dateISO) {
+function weekday(dateISO) {
   return new Date(dateISO + "T00:00:00Z").getUTCDay();
 }
 
-export function createHabit(name, scheduleWeekdays) {
+function createHabit(name, scheduleWeekdays) {
   const clean = String(name || "").trim();
   if (!clean) throw new Error("Habit name must not be empty");
   const days = Array.from(new Set(scheduleWeekdays)).filter(
@@ -46,7 +57,7 @@ export function createHabit(name, scheduleWeekdays) {
 
 // completionsMap: { [habitId]: Set<string> } of completed ISO dates.
 // Returns a NEW map with that habit's set toggled for dateISO (pure).
-export function toggleHabitDate(completionsMap, habitId, dateISO) {
+function toggleHabitDate(completionsMap, habitId, dateISO) {
   if (!isValidISODate(dateISO)) throw new Error("Invalid date: " + dateISO);
   const next = {};
   for (const [k, v] of Object.entries(completionsMap || {})) {
@@ -73,7 +84,7 @@ function mostRecentScheduledDay(scheduleWeekdays, todayISO, lookback = 366) {
 // Streaks over SCHEDULED days only: unscheduled (rest) days are skipped
 // and never break a streak.
 // Returns { currentStreak, longestStreak }.
-export function computeStreaks(completedDatesSet, scheduleWeekdays, todayISO) {
+function computeStreaks(completedDatesSet, scheduleWeekdays, todayISO) {
   const completed = completedDatesSet instanceof Set
     ? completedDatesSet
     : new Set(completedDatesSet || []);
@@ -127,7 +138,7 @@ export function computeStreaks(completedDatesSet, scheduleWeekdays, todayISO) {
 
 // Ordered (oldest → newest) per-day aggregate for the last `days` days
 // ending at endDateISO. ratio is 0 when nothing was scheduled that day.
-export function buildHeatmapGrid(habits, completionsMap, endDateISO, days = 84) {
+function buildHeatmapGrid(habits, completionsMap, endDateISO, days = 84) {
   const active = (habits || []).filter((h) => !h.archived);
   const out = [];
   const start = addDays(endDateISO, -(days - 1));
@@ -155,7 +166,7 @@ export function buildHeatmapGrid(habits, completionsMap, endDateISO, days = 84) 
 
 // Trailing 7 days ending at endDateISO for one habit.
 // Returns { completed, scheduled, pct } (pct is 100 when nothing scheduled).
-export function computeWeeklyCompletionRate(habit, completedDatesSet, endDateISO) {
+function computeWeeklyCompletionRate(habit, completedDatesSet, endDateISO) {
   const completed = completedDatesSet instanceof Set
     ? completedDatesSet
     : new Set(completedDatesSet || []);
@@ -177,7 +188,7 @@ export function computeWeeklyCompletionRate(habit, completedDatesSet, endDateISO
 
 // Validate a backup payload before import. Never throws; returns
 // { ok: true } or { ok: false, error }.
-export function validateBackupPayload(jsonObj) {
+function validateBackupPayload(jsonObj) {
   if (!jsonObj || typeof jsonObj !== "object" || Array.isArray(jsonObj)) {
     return { ok: false, error: "Backup must be a JSON object" };
   }
@@ -222,3 +233,6 @@ export function validateBackupPayload(jsonObj) {
   }
   return { ok: true };
 }
+
+  return { isValidISODate, toISODate, addDays, weekday, createHabit, toggleHabitDate, computeStreaks, buildHeatmapGrid, computeWeeklyCompletionRate, validateBackupPayload };
+});

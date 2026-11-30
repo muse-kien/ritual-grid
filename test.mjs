@@ -1,16 +1,9 @@
 // Tests for ritual-grid logic.js — run: node test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  toggleHabitDate,
-  computeStreaks,
-  buildHeatmapGrid,
-  computeWeeklyCompletionRate,
-  validateBackupPayload,
-  isValidISODate,
-  addDays,
-  weekday,
-} from "./logic.js";
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { toggleHabitDate, computeStreaks, buildHeatmapGrid, computeWeeklyCompletionRate, validateBackupPayload, isValidISODate, addDays, weekday } = require('./logic.js');
 
 // 2026-11-30 is a Monday. Week of Mon 2026-11-30 … Sun 2026-12-06.
 const MON = "2026-11-30";

@@ -4,133 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ritual Grid — Daily Habit Tracker</title>
-<style>
-  :root {
-    --bg-canvas: #F8F8F7;
-    --bg-surface: #FFFFFF;
-    --text-primary: #151514;
-    --text-secondary: #6A6964;
-    --border-subtle: #E5E4DF;
-    --heat-0: #F0EFEA;
-    --heat-1: #D6D5CE;
-    --heat-2: #8E8D86;
-    --heat-3: #2E2E2B;
-    --accent-pearl: linear-gradient(135deg, #A5B4FC, #D8B4FE, #FBCFE8);
-    --radius: 8px;
-    --space-1: 8px;
-    --space-2: 16px;
-    --space-3: 24px;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg-canvas);
-    color: var(--text-primary);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: 15px;
-    line-height: 1.5;
-    font-weight: 400;
-  }
-  .num { font-variant-numeric: tabular-nums; }
-  main { max-width: 880px; margin: 0 auto; padding: var(--space-3) var(--space-2) 64px; }
-  header.page-header { margin-bottom: var(--space-3); }
-  header.page-header h1 { margin: 0 0 4px; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
-  header.page-header p { margin: 0; color: var(--text-secondary); font-weight: 400; }
-  .card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius);
-    padding: var(--space-2);
-    margin-bottom: var(--space-3);
-  }
-  .card h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
-  .card .meta { color: var(--text-secondary); font-size: 13px; font-weight: 400; margin: 0 0 12px; }
-  /* Add-habit form */
-  .add-form { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
-  .add-form input[type="text"] {
-    flex: 1 1 220px; padding: 9px 12px; font: inherit;
-    border: 1px solid var(--border-subtle); border-radius: var(--radius);
-    background: var(--bg-surface); color: var(--text-primary);
-  }
-  .add-form input[type="text"]:focus-visible, button:focus-visible, a:focus-visible {
-    outline: 2px solid #A5B4FC; outline-offset: 2px;
-  }
-  .weekday-pills { display: flex; gap: 4px; }
-  .pill {
-    width: 32px; height: 32px; border-radius: 999px; cursor: pointer;
-    border: 1px solid var(--border-subtle); background: var(--bg-surface);
-    color: var(--text-secondary); font-size: 12px; font-weight: 500; padding: 0;
-  }
-  .pill[aria-pressed="true"] { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
-  button {
-    font: inherit; font-weight: 500; cursor: pointer;
-    border: 1px solid var(--border-subtle); background: var(--bg-surface);
-    color: var(--text-primary); border-radius: var(--radius); padding: 9px 14px;
-  }
-  button.primary { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
-  button:disabled { opacity: 0.45; cursor: default; }
-  /* Today progress */
-  .today-bar { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
-  .progress-track { flex: 1; height: 10px; border-radius: 999px; background: var(--heat-0); overflow: hidden; }
-  .progress-fill { height: 100%; width: 0%; background: var(--heat-2); border-radius: 999px; transition: width 0.2s ease; }
-  .progress-fill.full { background: var(--accent-pearl); }
-  .progress-label { font-weight: 600; font-size: 14px; min-width: 96px; text-align: right; }
-  /* Heatmap */
-  .heatmap { display: grid; grid-template-rows: repeat(7, 14px); grid-auto-flow: column; grid-auto-columns: 14px; gap: 3px; }
-  .heatmap .cell { width: 14px; height: 14px; border-radius: 3px; background: var(--heat-0); }
-  .heatmap .cell.l1 { background: var(--heat-1); }
-  .heatmap .cell.l2 { background: var(--heat-2); }
-  .heatmap .cell.l3 { background: var(--heat-3); }
-  .heatmap-wrap { overflow-x: auto; padding-bottom: 4px; }
-  .heatmap-legend { display: flex; gap: 4px; align-items: center; color: var(--text-secondary); font-size: 12px; margin-top: 8px; }
-  .heatmap-legend .cell { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-  /* Habit rows */
-  .habit { border-top: 1px solid var(--border-subtle); padding: var(--space-2) 0; }
-  .habit:first-of-type { border-top: none; }
-  .habit-top { display: flex; align-items: center; gap: 12px; }
-  .check-ring {
-    flex: none; width: 40px; height: 40px; border-radius: 999px; cursor: pointer;
-    border: 2px solid var(--border-subtle); background: var(--bg-surface); padding: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; color: transparent;
-  }
-  .check-ring.done { background: var(--accent-pearl); border-color: transparent; color: var(--text-primary); }
-  .habit-name { font-weight: 500; font-size: 16px; }
-  .habit-schedule { color: var(--text-secondary); font-size: 13px; font-weight: 400; }
-  .habit-stats { margin-left: auto; text-align: right; display: flex; gap: 16px; align-items: baseline; }
-  .stat b { display: block; font-size: 18px; font-weight: 600; }
-  .stat span { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
-  .strip { display: flex; gap: 4px; margin-top: 12px; }
-  .strip-day {
-    flex: 1; border: 1px solid var(--border-subtle); background: var(--bg-surface);
-    border-radius: var(--radius); padding: 6px 0 4px; text-align: center; cursor: pointer;
-  }
-  .strip-day .dow { display: block; font-size: 11px; color: var(--text-secondary); font-weight: 500; }
-  .strip-day .dom { display: block; font-size: 14px; font-weight: 600; }
-  .strip-day.rest { opacity: 0.45; }
-  .strip-day.done { background: var(--accent-pearl); border-color: transparent; }
-  .strip-day.today { box-shadow: inset 0 0 0 2px var(--text-primary); }
-  .habit-actions { display: flex; gap: 6px; margin-top: 12px; }
-  .habit-actions button { padding: 5px 10px; font-size: 13px; }
-  .habit-actions input[type="text"] {
-    font: inherit; padding: 5px 8px; border: 1px solid var(--border-subtle);
-    border-radius: var(--radius); min-width: 180px;
-  }
-  .archived-section { margin-top: var(--space-3); }
-  .archived-section h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; color: var(--text-secondary); }
-  /* Empty state */
-  .empty { text-align: center; padding: 40px 16px; }
-  .empty p { color: var(--text-secondary); margin: 0 0 16px; }
-  /* Footer / data tools */
-  .data-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .data-tools .msg { font-size: 13px; color: var(--text-secondary); }
-  .data-tools .msg.error { color: #B3261E; font-weight: 500; }
-  footer { color: var(--text-secondary); font-size: 13px; text-align: center; margin-top: var(--space-3); }
-  @media (max-width: 560px) {
-    .habit-stats { gap: 10px; }
-    .stat b { font-size: 16px; }
-  }
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <main>
@@ -189,6 +63,7 @@
 
   <footer>Offline-first · No accounts, no network requests · Data lives only in this browser's localStorage.</footer>
 </main>
-<script type="module" src="app.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
